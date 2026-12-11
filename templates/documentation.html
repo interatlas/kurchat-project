@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Документация — GraphLab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    {% include "_graph_bg.html" %}
+
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="/" class="logo">
+                <span>GraphLab</span>
+                <span class="logo-tag">10 класс</span>
+            </a>
+            <div class="nav-right">
+                <div class="nav-links">
+                    <a href="/">Главная</a>
+                    <a href="/sandbox">Песочница</a>
+                    <a href="/theory">Теория</a>
+                    <a href="/practice">Практика</a>
+                    <a href="/documentation" class="active">Документация</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="section-header">
+            <span class="badge">Документация проекта · 10 класс</span>
+            <h1 style="font-size: 1.95rem; margin-bottom: 8px;">Стек технологий, роли в команде и архитектура</h1>
+            <p>Зачем в проекте используются Python, HTML, CSS и JavaScript и как мы разделили разработку на двоих.</p>
+        </div>
+
+        <section style="margin-bottom: 40px;">
+            <div class="section-header">
+                <h2>1. Как мы разделили разработку</h2>
+                <p>У каждого участника своя зона ответственности: серверная часть с алгоритмами и клиентский интерфейс с холстом</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <span class="role-tag">Участник 1 · Backend и алгоритмы (Python)</span>
+                    <h3>Серверная логика и расчёт Дейкстры</h3>
+                    <p>Отвечает за работу веб-сервера, валидацию графа, маршруты страниц и пошаговое вычисление кратчайшего пути.</p>
+                    <ul class="role-list">
+                        <li>Каркас приложения на <strong>FastAPI</strong> (<span class="code-pill">main.py</span>) с автоподключением модулей из папки <span class="code-pill">handlers/</span>.</li>
+                        <li>Своя реализация алгоритма Дейкстры на <span class="code-pill">heapq</span> (<span class="code-pill">handlers/dijkstra.py</span>) с сохранением каждого шага для пошаговой анимации.</li>
+                        <li>Проверка входных данных графа через <strong>Pydantic</strong> и рендер HTML-шаблонов через <strong>Jinja2</strong> (<span class="code-pill">handlers/pages.py</span>, <span class="code-pill">handlers/trainer.py</span>).</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <span class="role-tag">Участник 2 · Frontend и тренажёр (HTML / CSS / JS)</span>
+                    <h3>Интерфейс, холст и учебные модули</h3>
+                    <p>Отвечает за внешний вид сайта, интерактивное рисование графов в браузере и тренажёр с теорией и практикой.</p>
+                    <ul class="role-list">
+                        <li>Тёмная адаптивная вёрстка на <strong>HTML5 / CSS3</strong> (<span class="code-pill">style.css</span>, <span class="code-pill">trainer.css</span>) под школьные мониторы.</li>
+                        <li>Интерактивный холст на <strong>Canvas 2D</strong> (<span class="code-pill">sandbox.js</span>): создание и перетаскивание вершин, стрелки, правка весов и имён двойным кликом, отмена (<span class="code-pill">Ctrl+Z</span>).</li>
+                        <li>Живая матрица смежности, режим «Рентген графа», 5 тем теории и 5 задач практики с автопроверкой (<span class="code-pill">learning_data.js</span>).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <div class="section-header">
+                <h2>2. Зачем нам и Python, и HTML, и CSS, и JavaScript</h2>
+                <p>Каждый из четырёх языков закрывает свою задачу — заменить все одним инструментом в веб-приложении не получится</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Python 3 — сервер, логика и API</h3>
+                    <p>
+                        Отвечает за серверную часть: отдаёт HTML-страницы, принимает структуру графа в JSON и считает
+                        шаги алгоритма Дейкстры на <span class="code-pill">heapq</span> за <strong>O((V + E) log V)</strong>.
+                        В браузере Python напрямую не работает, поэтому он живёт на сервере, а ещё его проходят в школе и удобно защищать на уроке.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <h3>HTML5 — структура и элементы страницы</h3>
+                    <p>
+                        Описывает сам каркас: кнопки инструментов, поля выбора старта и финиша, таблицы матрицы смежности,
+                        панель теории и сам элемент <span class="code-pill">&lt;canvas&gt;</span>. Без HTML браузер просто не поймёт, что и где показывать пользователю.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <h3>CSS3 — тёмная тема и сетка интерфейса</h3>
+                    <p>
+                        Отвечает за внешний вид и удобство: тёмную цветовую палитру, чтобы не уставали глаза, раскладку на три
+                        колонки (инструменты слева, холст в центре, расчёты справа), цвета статусов и адаптацию под экран.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <h3>JavaScript — интерактивность в браузере</h3>
+                    <p>
+                        Python не может поймать клик мышкой на экране или плавно перетащить вершину. Это делает JS:
+                        обрабатывает клики, рисует граф и стрелки на <span class="code-pill">Canvas 2D</span>, отправляет
+                        запросы на сервер через <span class="code-pill">fetch()</span> и проверяет решения в практике без перезагрузки страницы.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <div class="section-header">
+                <h2>3. Библиотеки и модули</h2>
+                <p>Минимальный стек — только FastAPI для сервера и стандартные возможности Python и браузера</p>
+            </div>
+
+            <table class="doc-table">
+                <thead>
+                    <tr>
+                        <th>Инструмент</th>
+                        <th>Зачем нужен</th>
+                        <th>Почему выбрали именно его</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="code-pill">FastAPI</span> + <span class="code-pill">Pydantic</span></td>
+                        <td>Веб-сервер и API</td>
+                        <td>Проще и легче в настройке, чем Django; сам проверяет, что вес ребра &gt; 0, и сразу даёт страницу <span class="code-pill">/docs</span> для тестирования запросов.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code-pill">Uvicorn</span></td>
+                        <td>Запуск сервера</td>
+                        <td>Лёгкий ASGI-сервер с флагом <span class="code-pill">reload=True</span> — удобно проверять правки кода сразу после сохранения.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code-pill">Jinja2</span></td>
+                        <td>HTML-шаблоны</td>
+                        <td>Позволяет вынести повторяющийся SVG-фон (<span class="code-pill">_graph_bg.html</span>) и передавать начальную вкладку с сервера.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code-pill">heapq</span> (StdLib)</td>
+                        <td>Очередь с приоритетами</td>
+                        <td>Встроенная двоичная куча в Python — не нужно ставить сторонние пакеты, и код алгоритма остаётся прозрачным.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code-pill">importlib</span> + <span class="code-pill">pkgutil</span></td>
+                        <td>Автоподключение роутов</td>
+                        <td><span class="code-pill">main.py</span> сам сканирует папку <span class="code-pill">handlers/</span> и подключает новые модули.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code-pill">Canvas 2D</span></td>
+                        <td>Отрисовка графа</td>
+                        <td>Быстро перерисовывает сетку, узлы, кривые встречные стрелки и подсветку шагов алгоритма прямо в браузере.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section style="margin-bottom: 36px;" class="grid-2">
+            <div class="card">
+                <h3>Почему Дейкстру написали сами, а не взяли NetworkX?</h3>
+                <p style="margin-top: 8px;">
+                    Готовые библиотеки вроде NetworkX возвращают только итоговый ответ — список вершин кратчайшего пути.
+                    Для учебного тренажёра этого мало: нужно видеть <strong>пошагово</strong>, какую вершину алгоритм зафиксировал,
+                    как улучшилась метка соседа (релаксация) и почему длинный путь отбросился. Поэтому функцию
+                    <span class="code-pill">run_dijkstra</span> написали вручную в <span class="code-pill">handlers/dijkstra.py</span>.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Пример запроса к API (<span class="code-pill">POST /api/dijkstra</span>)</h3>
+                <p style="margin-top: 6px;">JSON, который клиент отправляет на сервер Python для расчёта шагов:</p>
+                <pre class="code-block">{
+  "nodes": [{"id": "A"}, {"id": "B"}, {"id": "C"}],
+  "edges": [
+    {"id": "e1", "source": "A", "target": "B", "weight": 2, "directed": false},
+    {"id": "e2", "source": "B", "target": "C", "weight": 3, "directed": false}
+  ],
+  "start": "A",
+  "end": "C"
+}</pre>
+            </div>
+        </section>
+
+        <div class="actions">
+            <a href="/sandbox" class="btn">Открыть песочницу</a>
+            <a href="/" class="btn btn-secondary">На главную</a>
+            <a href="/docs" class="btn btn-secondary">Открыть Swagger (/docs)</a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <span>GraphLab — документация школьного проекта · 10 класс</span>
+            <span>2026</span>
+        </div>
+    </footer>
+</body>
+</html>

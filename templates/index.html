@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GraphLab — Песочница графов и алгоритм Дейкстры</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    {% include "_graph_bg.html" %}
+
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="/" class="logo">
+                <span>GraphLab</span>
+                <span class="logo-tag">10 класс</span>
+            </a>
+            <div class="nav-right">
+                <div class="nav-links">
+                    <a href="/" class="active">Главная</a>
+                    <a href="/sandbox">Песочница</a>
+                    <a href="/theory">Теория</a>
+                    <a href="/practice">Практика</a>
+                    <a href="/documentation">Документация</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-inner">
+            <span class="badge">Школьный проект · Информатика · 9–10 класс</span>
+            <h1>Графы, матрица смежности и алгоритм Дейкстры на одном поле</h1>
+            <p>
+                Интерактивный тренажёр для уроков информатики и подготовки к ОГЭ и ЕГЭ: здесь можно чертить
+                собственные графы, разбирать теорию по шагам, следить за живой матрицей смежности и решать
+                практические задачи с проверкой.
+            </p>
+            <div class="actions">
+                <a href="/sandbox" class="btn">Открыть песочницу</a>
+                <a href="/theory" class="btn btn-secondary">Разобрать теорию</a>
+                <a href="/practice" class="btn btn-secondary">Решить 5 задач</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="section-header">
+            <h2>Что есть внутри</h2>
+            <p>Три рабочих режима на одном холсте — можно свободно переключаться между ними сверху</p>
+        </div>
+
+        <div class="grid-3">
+            <a href="/sandbox" class="card card-link">
+                <h3>1. Песочница и Дейкстра</h3>
+                <p>Ставьте вершины, проводите обычные рёбра и стрелки, меняйте веса и имена двойным кликом, открывайте живую матрицу смежности и сравнивайте свой путь с алгоритмом Дейкстры.</p>
+                <span class="card-cta">Открыть песочницу →</span>
+            </a>
+            <a href="/theory" class="card card-link">
+                <h3>2. Пошаговая теория (5 тем)</h3>
+                <p>Степени вершин, матрица смежности, ориентированные графы, деревья и алгоритм Дейкстры — каждая тема разобрана в 5 наглядных слайдов с подсветкой на схеме.</p>
+                <span class="card-cta">Перейти к теории →</span>
+            </a>
+            <a href="/practice" class="card card-link">
+                <h3>3. Практика с проверкой</h3>
+                <p>Пять заданий к каждой теме: собрать граф по степеням и по таблице, пройти по стрелкам, убрать циклы в дерево и вручную повторить шаги Дейкстры.</p>
+                <span class="card-cta">Решать задачи →</span>
+            </a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <span>GraphLab — школьный проект по информатике · 10 класс</span>
+            <span>2026 · <a href="/documentation" style="color: inherit;">О технологиях и распределении ролей</a></span>
+        </div>
+    </footer>
+</body>
+</html>

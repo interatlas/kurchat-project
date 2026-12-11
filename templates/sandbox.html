@@ -1,0 +1,482 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Песочница графов — GraphLab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/trainer.css">
+</head>
+<body class="sandbox-page">
+    <main class="sandbox-frame" id="sandbox-frame" data-initial-workspace="{{ initial_workspace | default('sandbox') }}">
+        <!-- ЕДИНАЯ ВЕРХНЯЯ ПАНЕЛЬ -->
+        <header class="frame-topbar">
+            <div class="topbar-left">
+                <a href="/" class="logo">
+                    <span>GraphLab</span>
+                </a>
+                <nav class="topbar-subnav" aria-label="Навигация по сайту">
+                    <a href="/">Главная</a>
+                    <a href="/documentation">Документация</a>
+                </nav>
+            </div>
+
+            <div class="workspace-switcher" role="tablist" aria-label="Разделы тренажёра">
+                <button type="button" class="ws-tab active" data-workspace="sandbox" role="tab">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="6" cy="6" r="3"></circle>
+                        <circle cx="18" cy="18" r="3"></circle>
+                        <circle cx="18" cy="6" r="3"></circle>
+                        <line x1="8.5" y1="7.5" x2="15.5" y2="16.5"></line>
+                        <line x1="8.5" y1="6" x2="15" y2="6"></line>
+                    </svg>
+                    <span>Песочница</span>
+                </button>
+                <button type="button" class="ws-tab" data-workspace="theory" role="tab">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                    <span>Теория</span>
+                </button>
+                <button type="button" class="ws-tab" data-workspace="practice" role="tab">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 11 12 14 22 4"></polyline>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                    <span>Практика</span>
+                </button>
+            </div>
+
+            <div class="topbar-right">
+                <div class="topbar-progress" id="topbar-progress">Темы: 0/5 · Задачи: 0/5</div>
+            </div>
+        </header>
+
+        <!-- ЛЕВАЯ ПАНЕЛЬ -->
+        <aside class="frame-left">
+            <!-- ЛЕВАЯ ПАНЕЛЬ: ПЕСОЧНИЦА -->
+            <div class="left-panel-group" id="left-sandbox">
+                <div class="frame-section">
+                    <div class="frame-section-title">Инструменты</div>
+
+                    <button type="button" class="frame-btn active" data-mode="node" title="Создавать и перетаскивать вершины (клавиша 1)">
+                        <span class="frame-btn-main">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="7"></circle>
+                                <line x1="12" y1="9" x2="12" y2="15"></line>
+                                <line x1="9" y1="12" x2="15" y2="12"></line>
+                            </svg>
+                            <span>Вершины</span>
+                        </span>
+                        <kbd class="kbd-hint">1</kbd>
+                    </button>
+
+                    <button type="button" class="frame-btn" data-mode="edge" title="Соединять вершины рёбрами (клавиша 2)">
+                        <span class="frame-btn-main">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="5" cy="19" r="3"></circle>
+                                <circle cx="19" cy="5" r="3"></circle>
+                                <line x1="7.5" y1="16.5" x2="16.5" y2="7.5"></line>
+                            </svg>
+                            <span>Рёбра</span>
+                        </span>
+                        <kbd class="kbd-hint">2</kbd>
+                    </button>
+
+                    <button type="button" class="frame-btn" data-mode="delete" title="Удалять вершины и рёбра (клавиша 3)">
+                        <span class="frame-btn-main">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                <path d="M10 11v6"></path>
+                                <path d="M14 11v6"></path>
+                            </svg>
+                            <span>Удалить</span>
+                        </span>
+                        <kbd class="kbd-hint">3</kbd>
+                    </button>
+                </div>
+
+                <!-- Параметры нового ребра -->
+                <div class="edge-box hidden" id="edge-controls">
+                    <div class="frame-section-title" style="padding: 0;">Параметры ребра</div>
+                    <div>
+                        <span class="field-label">Вес дороги</span>
+                        <div class="stepper">
+                            <button type="button" class="stepper-btn" id="weight-dec-btn">−</button>
+                            <input type="number" id="edge-weight-input" value="5" min="1" max="999" step="1">
+                            <button type="button" class="stepper-btn" id="weight-inc-btn">+</button>
+                        </div>
+                    </div>
+                    <label class="switch-row">
+                        <span>Одностороннее (→)</span>
+                        <input type="checkbox" class="switch-input" id="edge-directed-input">
+                        <span class="switch-track"></span>
+                    </label>
+                </div>
+
+                <!-- Режим «Рентген графа» -->
+                <div class="edge-box">
+                    <label class="switch-row" title="Показывает степени вершин, циклы и компоненты связности прямо на схеме">
+                        <span>Рентген графа</span>
+                        <input type="checkbox" class="switch-input" id="xray-toggle">
+                        <span class="switch-track"></span>
+                    </label>
+                </div>
+
+                <div class="frame-divider"></div>
+
+                <div class="frame-section">
+                    <div class="frame-section-title">Поле и примеры</div>
+
+                    <button type="button" class="frame-btn" id="open-presets-btn">
+                        <span class="frame-btn-main">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                <polyline points="2 17 12 22 22 17"></polyline>
+                                <polyline points="2 12 12 17 22 12"></polyline>
+                            </svg>
+                            <span>Примеры графов</span>
+                        </span>
+                    </button>
+
+                    <button type="button" class="frame-btn" id="undo-btn" disabled title="Отменить последнее изменение (Ctrl+Z)">
+                        <span class="frame-btn-main">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 14L4 9l5-5"></path>
+                                <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"></path>
+                            </svg>
+                            <span>Отменить</span>
+                        </span>
+                        <kbd class="kbd-hint">Ctrl+Z</kbd>
+                    </button>
+
+                    <button type="button" class="frame-btn" id="reset-view-btn">
+                        <span class="frame-btn-main">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M12 2v4"></path>
+                                <path d="M12 18v4"></path>
+                                <path d="M2 12h4"></path>
+                                <path d="M18 12h4"></path>
+                            </svg>
+                            <span>Центр камеры</span>
+                        </span>
+                    </button>
+
+                    <button type="button" class="frame-btn danger" id="clear-graph-btn">
+                        <span class="frame-btn-main">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 6h18"></path>
+                                <path d="M8 6V4h8v2"></path>
+                                <line x1="18" y1="11" x2="6" y2="21"></line>
+                                <line x1="6" y1="11" x2="18" y2="21"></line>
+                            </svg>
+                            <span>Очистить поле</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ЛЕВАЯ ПАНЕЛЬ: ТЕОРИЯ -->
+            <div class="left-panel-group hidden" id="left-theory">
+                <div class="frame-section">
+                    <div class="frame-section-title">Темы · 9–10 класс</div>
+                    <div class="nav-card-list" id="theory-topic-list"></div>
+                </div>
+            </div>
+
+            <!-- ЛЕВАЯ ПАНЕЛЬ: ПРАКТИКА -->
+            <div class="left-panel-group hidden" id="left-practice">
+                <div class="frame-section">
+                    <div class="frame-section-title">Задачи к теории</div>
+                    <div class="nav-card-list" id="practice-task-list"></div>
+                </div>
+
+                <div class="frame-divider" id="practice-tools-divider"></div>
+
+                <div class="frame-section hidden" id="practice-tools-box">
+                    <div class="frame-section-title">Инструменты задачи</div>
+
+                    <button type="button" class="frame-btn active" id="practice-tool-edge" data-ptool="edge">
+                        <span class="frame-btn-main">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="5" cy="19" r="3"></circle>
+                                <circle cx="19" cy="5" r="3"></circle>
+                                <line x1="7.5" y1="16.5" x2="16.5" y2="7.5"></line>
+                            </svg>
+                            <span>Добавить ребро</span>
+                        </span>
+                    </button>
+
+                    <button type="button" class="frame-btn" id="practice-tool-delete" data-ptool="delete">
+                        <span class="frame-btn-main">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                            </svg>
+                            <span>Удалить ребро</span>
+                        </span>
+                    </button>
+
+                    <div class="edge-box hidden" id="practice-weight-box">
+                        <span class="field-label" style="margin-bottom: 0;">Вес ребра</span>
+                        <div class="stepper">
+                            <button type="button" class="stepper-btn" id="p-weight-dec">−</button>
+                            <input type="number" id="practice-weight-input" value="3" min="1" max="999" step="1">
+                            <button type="button" class="stepper-btn" id="p-weight-inc">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА -->
+        <section class="center-column">
+            <div class="practice-top-banner hidden" id="practice-top-banner">
+                <div class="practice-banner-left">
+                    <span class="step-badge" id="practice-banner-tag">Задача 1</span>
+                    <strong id="practice-banner-title">Название задачи</strong>
+                </div>
+                <span class="practice-banner-status" id="practice-banner-status">В процессе</span>
+            </div>
+
+            <div class="canvas-viewport" id="canvas-viewport">
+                <canvas id="graph-canvas"></canvas>
+
+                <!-- Быстрое редактирование вершины или ребра по двойному клику -->
+                <div class="canvas-popover hidden" id="canvas-popover" role="dialog" aria-label="Редактирование элемента">
+                    <div class="popover-head">
+                        <span class="popover-title" id="popover-kind-title">Ребро</span>
+                        <button type="button" class="popover-x" id="popover-close-btn" aria-label="Закрыть">&times;</button>
+                    </div>
+                    <div class="popover-fields" id="popover-edge-fields">
+                        <label class="field-label" for="popover-weight-input">Вес</label>
+                        <input type="number" id="popover-weight-input" class="popover-input" min="1" max="999" step="1">
+                        <label class="switch-row" id="popover-directed-row" style="margin-top: 6px;">
+                            <span>Стрелка (→)</span>
+                            <input type="checkbox" class="switch-input" id="popover-directed-input">
+                            <span class="switch-track"></span>
+                        </label>
+                    </div>
+                    <div class="popover-fields hidden" id="popover-node-fields">
+                        <label class="field-label" for="popover-node-input">Имя вершины (до 4 символов)</label>
+                        <input type="text" id="popover-node-input" class="popover-input" maxlength="4" placeholder="A">
+                    </div>
+                    <div class="popover-error hidden" id="popover-error"></div>
+                    <div class="popover-actions">
+                        <button type="button" class="popover-btn primary" id="popover-save-btn">Применить</button>
+                        <button type="button" class="popover-btn danger" id="popover-delete-btn">Удалить</button>
+                    </div>
+                </div>
+
+                <!-- Мини-панель масштаба на холсте -->
+                <div class="canvas-hud" aria-label="Управление масштабом">
+                    <button type="button" class="hud-btn" id="zoom-out-btn" title="Уменьшить">−</button>
+                    <span class="hud-zoom" id="zoom-readout">100%</span>
+                    <button type="button" class="hud-btn" id="zoom-in-btn" title="Увеличить">+</button>
+                    <button type="button" class="hud-btn" id="zoom-center-btn" title="Центрировать граф">⌖</button>
+                </div>
+            </div>
+
+            <!-- ПАНЕЛЬ ТЕОРИИ СНИЗУ ПОД ХОЛСТОМ -->
+            <div class="theory-coach-bar hidden" id="theory-coach-bar">
+                <div class="theory-progress-track">
+                    <div class="theory-progress-fill" id="theory-progress-fill" style="width: 20%;"></div>
+                </div>
+
+                <div class="theory-coach-body">
+                    <div class="theory-coach-header">
+                        <span class="theory-step-pill" id="theory-step-pill">Шаг 1 из 5</span>
+                        <h3 class="theory-step-title" id="theory-step-title">Заголовок шага</h3>
+                    </div>
+                    <p class="theory-step-text" id="theory-step-text"></p>
+                    <div class="theory-step-tip hidden" id="theory-step-tip"></div>
+                </div>
+
+                <div class="theory-coach-actions">
+                    <button type="button" class="theory-nav-btn secondary" id="theory-prev-btn">← Назад</button>
+                    <div class="theory-coach-right-btns">
+                        <button type="button" class="theory-nav-btn primary" id="theory-next-btn">Далее →</button>
+                        <button type="button" class="theory-nav-btn success hidden" id="theory-practice-btn">К задаче в Практике →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ -->
+        <aside class="frame-right">
+            <!-- ПРАВАЯ ПАНЕЛЬ: ПЕСОЧНИЦА -->
+            <div class="right-panel-group" id="right-sandbox">
+                <div class="right-tabs">
+                    <button type="button" class="right-tab-btn active" data-tab="dijkstra">Дейкстра</button>
+                    <button type="button" class="right-tab-btn" data-tab="matrix">Матрица смежности</button>
+                </div>
+
+                <!-- Вкладка 1: Алгоритм Дейкстры -->
+                <div class="tab-pane" id="tab-dijkstra">
+                    <div class="select-row">
+                        <div>
+                            <label class="field-label" for="start-node-select">Старт</label>
+                            <select id="start-node-select" class="modern-select"></select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="end-node-select">Финиш</label>
+                            <select id="end-node-select" class="modern-select"></select>
+                        </div>
+                    </div>
+
+                    <div class="action-stack">
+                        <button type="button" id="run-dijkstra-btn" class="primary-action-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            <span>Найти путь (Дейкстра)</span>
+                        </button>
+
+                        <div class="manual-btn-grid">
+                            <button type="button" id="manual-path-btn" class="secondary-action-btn" title="Пройдите маршрут по рёбрам сами и проверьте, кратчайший ли он">
+                                <span id="manual-path-label">Пройти самому</span>
+                            </button>
+                            <button type="button" id="manual-dijkstra-btn" class="secondary-action-btn" title="Повторите шаги алгоритма Дейкстры вручную: выбирайте вершину с минимальной меткой d">
+                                <span id="manual-btn-label">Шаги вручную</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="step-card">
+                        <div class="step-card-top">
+                            <span class="popover-title" id="step-mode-label">Пошаговый разбор</span>
+                            <span class="step-badge" id="step-counter">0 / 0</span>
+                        </div>
+
+                        <div class="step-text" id="step-message">
+                            Кликните по полю, чтобы создать вершины, или выберите готовый пример в разделе «Примеры графов» слева.
+                        </div>
+
+                        <button type="button" class="mini-inline-btn hidden" id="manual-show-best-btn">
+                            Показать ответ Дейкстры
+                        </button>
+
+                        <div class="playback-bar" id="playback-bar">
+                            <button type="button" class="play-ctrl-btn" id="step-prev-btn" disabled title="Предыдущий шаг">◀</button>
+                            <button type="button" class="play-ctrl-btn" id="step-play-btn" disabled title="Автовоспроизведение">▶</button>
+                            <button type="button" class="play-ctrl-btn" id="step-next-btn" disabled title="Следующий шаг / Подсказка">▶|</button>
+                            <button type="button" class="play-ctrl-btn" id="step-reset-btn" disabled title="В начало">↺</button>
+                        </div>
+                    </div>
+
+                    <div class="frame-section">
+                        <div class="frame-section-title" id="dist-table-title">Таблица расстояний</div>
+                        <div class="dist-wrap">
+                            <table class="dist-table">
+                                <thead>
+                                    <tr>
+                                        <th>Узел</th>
+                                        <th>Дист.</th>
+                                        <th>Откуда</th>
+                                        <th>Статус</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dist-table-body">
+                                    <tr>
+                                        <td colspan="4" style="color: var(--text-muted);">Нет данных расчёта</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Вкладка 2: Живая матрица смежности -->
+                <div class="tab-pane hidden" id="tab-matrix">
+                    <div class="matrix-hint">
+                        Таблица обновляется сама, пока вы рисуете. Наведите на ячейку с числом, чтобы подсветить ребро на схеме.
+                    </div>
+                    <div class="matrix-toolbar">
+                        <button type="button" class="secondary-action-btn" id="copy-matrix-btn" style="padding: 6px 10px; font-size: 0.78rem;">
+                            Копировать таблицу
+                        </button>
+                    </div>
+                    <div class="dist-wrap" id="matrix-container">
+                        <div style="padding: 14px; font-size: 0.84rem; color: var(--text-muted);">
+                            Добавьте вершины на холст, чтобы увидеть матрицу смежности.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ПРАВАЯ ПАНЕЛЬ: ТЕОРИЯ -->
+            <div class="right-panel-group hidden" id="right-theory">
+                <div class="theory-side-head">
+                    <span class="select-card-meta" id="theory-side-tag">Тема 1</span>
+                    <h2 class="theory-side-title" id="theory-side-title">Название темы</h2>
+                    <p class="theory-side-sub" id="theory-side-subtitle"></p>
+                </div>
+
+                <div class="frame-divider"></div>
+
+                <div id="theory-inspector" class="theory-inspector"></div>
+            </div>
+
+            <!-- ПРАВАЯ ПАНЕЛЬ: ПРАКТИКА -->
+            <div class="right-panel-group hidden" id="right-practice">
+                <div class="theory-side-head">
+                    <span class="select-card-meta" id="practice-side-tag">Задача 1</span>
+                    <h2 class="theory-side-title" id="practice-side-title">Название задачи</h2>
+                    <p class="theory-side-sub" id="practice-side-prompt"></p>
+                </div>
+
+                <div class="frame-divider"></div>
+
+                <div id="practice-live-box" class="practice-live-box"></div>
+
+                <div class="practice-feedback hidden" id="practice-feedback"></div>
+
+                <div class="action-stack">
+                    <button type="button" class="primary-action-btn" id="practice-check-btn">Проверить решение</button>
+
+                    <div class="manual-btn-grid">
+                        <button type="button" class="secondary-action-btn" id="practice-hint-btn">Подсказка</button>
+                        <button type="button" class="secondary-action-btn" id="practice-reset-btn">Сбросить</button>
+                    </div>
+
+                    <button type="button" class="secondary-action-btn" id="practice-goto-theory-btn">Повторить теорию по теме</button>
+                    <button type="button" class="secondary-action-btn hidden" id="practice-next-theory-btn">К следующей теме теории →</button>
+                    <button type="button" class="primary-action-btn success-btn hidden" id="practice-next-task-btn">Следующая задача →</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- НИЖНЯЯ ПОЛОСА -->
+        <footer class="frame-footer">
+            <span id="mode-hint">Вершины: клик — создать, перетаскивание — сдвиг, двойной клик — переименовать.</span>
+            <div class="footer-stats">
+                <span id="footer-counts">Вершин: 0 · Рёбер: 0</span>
+                <span class="status-chip" id="footer-connectivity" style="display: none;"></span>
+                <span class="status-chip" id="footer-cycles" style="display: none;"></span>
+            </div>
+        </footer>
+    </main>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПРИМЕРЫ ГРАФОВ -->
+    <div class="modal-backdrop" id="presets-modal">
+        <div class="modal-card">
+            <button type="button" class="modal-close" id="presets-close-btn" aria-label="Закрыть">&times;</button>
+            <span class="badge" style="align-self: flex-start; margin-bottom: 8px;">Библиотека графов</span>
+            <h2 style="font-size: 1.28rem; margin-bottom: 4px;">Выберите готовый пример графа</h2>
+            <p style="color: var(--text-muted); font-size: 0.88rem;">
+                Нажмите на карточку, чтобы загрузить граф в центр рабочего поля.
+            </p>
+            <div class="cards-grid" id="presets-grid"></div>
+        </div>
+    </div>
+
+    <script src="/static/learning_data.js"></script>
+    <script src="/static/sandbox.js"></script>
+</body>
+</html>
